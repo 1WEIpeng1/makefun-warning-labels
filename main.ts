@@ -22,6 +22,15 @@ function main(): void {
   if (line.includes("\n") || line.includes("\r")) {
     throw new Error("label must be a single line");
   }
+  // A warning label must read as a label: it opens with WARNING: and ends
+  // on one complete sentence, so a truncated or malformed copy fails loudly
+  // instead of reaching the judge.
+  if (!line.startsWith("WARNING:")) {
+    throw new Error("label must start with WARNING:");
+  }
+  if (!line.endsWith(".")) {
+    throw new Error("label must end on a complete sentence");
+  }
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, "entry.txt"), line, { encoding: "utf8", mode: 0o644 });
